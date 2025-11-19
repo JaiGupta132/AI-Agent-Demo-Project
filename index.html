@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Codify AI: Digital Transformation & MERN Solutions</title>
+    <!-- Load Tailwind CSS --><script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom styles for a clean, rounded interface */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #e2e8f0; /* Lighter slate background for a fresh feel */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .demo-wrapper {
+            max-width: 1400px; /* Slightly wider for a more expansive feel */
+            width: 100%;
+            height: 90vh; /* Set height relative to viewport */
+            min-height: 650px; /* Ensure a minimum height */
+            background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%); /* Subtle gradient for depth */
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1); /* Softer, deeper shadow */
+            border-radius: 20px; /* More pronounced rounded corners */
+        }
+        /* Agency Content Panel Styling */
+        .agency-content-panel {
+            background-color: #ffffff; /* Clean white background */
+            padding: 2.5rem 3rem; /* Increased padding for more breathing room */
+            border-right: 1px solid #e2e8f0; /* Lighter border */
+        }
+
+        /* Chatbot panel styling - now branded as the Live Demo */
+        #chat-panel {
+            background-color: #1a202c; /* Darker, sleek background for AI demo */
+            color: #e2e8f0; /* Light text on dark background */
+            border-radius: 0 20px 20px 0; /* Match parent container radius on right side */
+        }
+        @media (max-width: 1023px) { /* Adjust for mobile/tablet */
+            #chat-panel {
+                border-radius: 0 0 20px 20px; /* Rounded bottom corners on mobile */
+            }
+        }
+
+        #chat-container {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        #messages {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 1.5rem; /* Increased padding */
+            scroll-behavior: smooth;
+            background-color: #1a202c; /* Consistent dark background */
+        }
+        /* Message styling */
+        .message-bubble {
+            max-width: 90%; 
+            padding: 12px 18px; /* Slightly more padding */
+            border-radius: 20px; /* More rounded bubbles */
+            margin-bottom: 12px;
+            word-wrap: break-word;
+            font-size: 0.95rem; /* Slightly larger text */
+            line-height: 1.5;
+        }
+        .user-message {
+            background-color: #6366f1; /* Brighter Indigo-500 */
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 8px; /* Slightly less rounded on one corner */
+        }
+        .gemini-message {
+            background-color: #2d3748; /* Darker slate */
+            color: #e2e8f0; /* Light text */
+            margin-right: auto;
+            border-bottom-left-radius: 8px;
+        }
+        /* Code Block Styling in the Chat */
+        .message-bubble pre {
+            background-color: #0d1117 !important; /* GitHub dark theme background */
+            color: #8be9fd; /* Synthwave light blue */
+            padding: 1rem;
+            border-radius: 10px;
+            overflow-x: auto;
+            margin-top: 10px;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            position: relative;
+        }
+        .message-bubble pre code {
+            font-family: 'Fira Code', monospace; /* Monospace font for code */
+        }
+        .message-bubble pre .lang-label {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            background-color: rgba(67, 56, 202, 0.7); /* Indigo translucent */
+            color: #e2e8f0;
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+        /* Loading dots animation */
+        @keyframes bounce {
+          0%, 80%, 100% { transform: scale(0); opacity: 0.5; }
+          40% { transform: scale(1.0); opacity: 1; }
+        }
+        .loading-dots div {
+            width: 10px;
+            height: 10px;
+            margin: 0 4px;
+            border-radius: 100%;
+            display: inline-block;
+            background-color: #93c5fd; /* Light blue dots */
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        .loading-dots div:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dots div:nth-child(2) { animation-delay: -0.16s; }
+
+        /* Input area styling */
+        #input-area {
+            background-color: #1a202c; /* Consistent dark background */
+            padding: 1rem;
+            border-top: 1px solid #2d3748; /* Slightly lighter border for contrast */
+        }
+        #user-input {
+            background-color: #2d3748; /* Darker input field */
+            border: 1px solid #4a5568; /* Subtle border */
+            color: #e2e8f0;
+            padding: 0.8rem 1.2rem;
+            border-radius: 25px; /* Fully rounded input */
+            font-size: 0.95rem;
+        }
+        #user-input::placeholder {
+            color: #a0aec0; /* Lighter placeholder text */
+        }
+        #user-input:focus {
+            ring-color: #6366f1; /* Indigo focus ring */
+        }
+        #send-button {
+            background-color: #6366f1; /* Brighter indigo button */
+            transition: background-color 0.2s ease;
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px; /* Fully rounded button */
+            font-weight: 600; /* Semi-bold text */
+        }
+        #send-button:hover:not(:disabled) {
+            background-color: #4f46e5; /* Darker indigo on hover */
+        }
+        #send-button:disabled {
+            background-color: #4a5568; /* Greyed out when disabled */
+            cursor: not-allowed;
+        }
+
+        /* Modal styling */
+        #error-modal .bg-white {
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        #close-modal {
+            border-radius: 8px;
+        }
+
+        /* Specific styling for agency content sections */
+        .agency-content-panel h1, .agency-content-panel h2 {
+            font-weight: 700; /* Bold headings */
+        }
+        .agency-content-panel p {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #4a5568;
+        }
+        .agency-content-panel .border-l-4 {
+            border-color: #a78bfa; /* Lighter, soft indigo for accent */
+            background-color: #f5f3ff; /* Very light purple background */
+            padding: 1.25rem; /* More padding */
+            border-radius: 10px; /* Rounded corners for the quote box */
+        }
+        .agency-content-panel .grid > div {
+            border-radius: 15px; /* Rounded cards */
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); /* Softer card shadows */
+            border: none; /* Remove default border */
+            background-color: #ffffff;
+            transition: transform 0.2s ease-in-out;
+        }
+        .agency-content-panel .grid > div:hover {
+            transform: translateY(-5px); /* Lift effect on hover */
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        .agency-content-panel .grid h3 {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #312e81; /* Darker indigo for headings */
+        }
+        .agency-content-panel .list-disc li {
+            margin-bottom: 0.5rem;
+            color: #4a5568;
+        }
+    </style>
+    <!-- Add Fira Code for code blocks if you want a specific code font --><link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="p-0">
+
+    <!-- Main Demo Container (Website + Chatbot) --><div class="demo-wrapper flex flex-col lg:flex-row shadow-2xl rounded-2xl overflow-hidden">
+
+        <!-- Left Column: Agency Website Content (3/5 width on desktop) --><div class="lg:w-3/5 agency-content-panel overflow-y-auto order-1">
+            
+            <!-- 1. Agency Introduction and Tagline --><header class="mb-12 pb-8 border-b border-gray-100">
+                <h1 class="text-5xl sm:text-6xl font-extrabold text-gray-900 mb-3 leading-tight">
+                    Codify AI: <span class="text-indigo-600">Digital Transformation Architect</span>
+                </h1>
+                <p class="text-2xl text-gray-600 font-medium mb-8">
+                    MERN & Intelligent Automation.
+                </p>
+                <p class="text-lg text-gray-700 border-l-4 border-indigo-500 pl-6 py-3 bg-indigo-50/50 rounded-lg">
+                    Turning complex digital challenges into high-performance, intelligent, and scalable software solutions with a focus on **MERN, Python, and AI Agents**.
+                </p>
+            </header>
+
+            <!-- 2. Core Service Expertise --><div class="mb-14">
+                <h2 class="text-4xl font-bold text-gray-800 mb-8">
+                    Our Pillars of Expertise
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- MERN Stack Development --><div class="p-6 bg-white rounded-xl shadow-lg hover:shadow-xl transition duration-300">
+                        <h3 class="font-bold text-xl text-indigo-700 mb-3">MERN Stack Development</h3>
+                        <p class="text-gray-700 text-base">
+                            Full-stack JavaScript excellence using MongoDB, Express, React, and Node.js to build dynamic, fast, and modern web applications.
+                        </p>
+                    </div>
+                    <!-- Intelligent AI Agent Deployment --><div class="p-6 bg-white rounded-xl shadow-lg hover:shadow-xl transition duration-300">
+                        <h3 class="font-bold text-xl text-green-700 mb-3">Intelligent AI Agent Deployment</h3>
+                        <p class="text-gray-700 text-base">
+                            Integrating advanced language models and custom AI agents (like the demo on the right) for automation, data processing, and enhanced user interaction.
+                        </p>
+                    </div>
+                    <!-- Python & Automation --><div class="p-6 bg-white rounded-xl shadow-lg hover:shadow-xl transition duration-300">
+                        <h3 class="font-bold text-xl text-yellow-700 mb-3">Python & Data Services</h3>
+                        <p class="text-gray-700 text-base">
+                            Robust backend services, data pipelines, machine learning model deployment, and custom automation scripts using Python.
+                        </p>
+                    </div>
+                    <!-- Scalable Architecture --><div class="p-6 bg-white rounded-xl shadow-lg hover:shadow-xl transition duration-300">
+                        <h3 class="font-bold text-xl text-red-700 mb-3">Scalable Architecture Design</h3>
+                        <p class="text-gray-700 text-base">
+                            Designing cloud-native, microservice architectures that guarantee high availability, security, and effortless scaling for future growth.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Project Showcase: The Live Demo Explanation --><h2 class="text-4xl font-bold text-gray-800 mb-6 mt-12 pt-8 border-t border-gray-100">
+                Live Showcase: Integrated AI Solution
+            </h2>
+            <div class="space-y-8 text-gray-700 text-base">
+                <p>
+                    **Project Goal:** To demonstrate seamless integration of intelligent AI services into a modern web application, showcasing immediate utility for documentation, code generation, and complex querying. This reflects our commitment to innovation in digital transformation.
+                </p>
+                <p>
+                    **How to Use the Demo (Right Panel):**
+                    <ul class="list-disc list-inside ml-6 space-y-3 mt-4">
+                        <li>**MERN/Code Demo:** Ask: *"Generate a clean React component for a user profile dashboard."*</li>
+                        <li>**Python/Automation Demo:** Ask: *"Write a Python script to interact with a simple REST API and parse JSON."*</li>
+                        <li>**Transformation Strategy:** Ask: *"What are the key considerations for integrating AI-powered chatbots into enterprise-level CRM systems?"*</li>
+                    </ul>
+                </p>
+                <p class="text-sm italic text-gray-500 mt-6">
+                    This live demo proves our capability to build, integrate, and deploy sophisticated AI functionality directly into your digital platform, empowering your business with cutting-edge solutions.
+                </p>
+            </div>
+        </div>
+
+        <!-- Right Column: AI Live Demo Interface (2/5 width on desktop) --><div id="chat-panel" class="lg:w-2/5 flex flex-col h-full order-2">
+            <div id="chat-container">
+                <header class="p-5 bg-gray-900 border-b border-gray-700 rounded-tr-2xl lg:rounded-tr-none">
+                    <h1 class="text-2xl font-bold text-white flex items-center">
+                        <svg class="w-7 h-7 mr-3 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 4v-4z"></path></svg>
+                        Live AI Agent Demo (Gemini)
+                    </h1>
+                    <p class="text-sm text-indigo-400 mt-1">A Project by Codify AI</p>
+                </header>
+
+                <div id="messages">
+                    <div class="message-bubble gemini-message">
+                        Hello! I'm your integrated AI agent, built by Codify AI. I can answer questions, generate code (MERN/Python), and discuss digital transformation strategy.
+                    </div>
+                </div>
+
+                <div id="input-area" class="p-5 bg-gray-900 flex items-center border-t border-gray-700">
+                    <input type="text" id="user-input" placeholder="Query the AI Agent..." class="flex-grow p-3.5 border border-gray-700 bg-gray-800 text-white rounded-full focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                    <button id="send-button" class="bg-indigo-600 hover:bg-indigo-700 text-white p-3.5 px-6 rounded-full ml-3 transition duration-150 ease-in-out shadow-lg disabled:bg-gray-700" disabled>
+                        Send
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Modal for Errors/Messages --><div id="error-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+            <div class="bg-white p-7 rounded-xl shadow-2xl max-w-sm w-full">
+                <h3 class="text-xl font-bold text-red-600 mb-4">API Error</h3>
+                <p id="error-message" class="text-gray-700 mb-5"></p>
+                <button id="close-modal" class="bg-red-500 hover:bg-red-600 text-white font-semibold py-2.5 px-5 rounded-lg float-right transition duration-150">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- API Configuration ---
+        const apiKey = ""; // API key is provided by the environment
+        const modelName = "gemini-2.5-flash-preview-09-2025";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+
+        // --- DOM Elements ---
+        const messagesDiv = document.getElementById('messages');
+        const userInput = document.getElementById('user-input');
+        const sendButton = document.getElementById('send-button');
+        const errorModal = document.getElementById('error-modal');
+        const errorMessage = document.getElementById('error-message');
+        const closeModalButton = document.getElementById('close-modal');
+
+        // --- State Management ---
+        let chatHistory = [{
+            role: "model",
+            parts: [{ text: "Hello! I'm your integrated AI agent, built by Codify AI. I can answer questions, generate code (MERN/Python), and discuss digital transformation strategy." }]
+        }];
+        let isSending = false;
+
+        // --- Utility Functions ---
+
+        /** Shows a custom error message using the modal. */
+        function showCustomError(message) {
+            errorMessage.textContent = message;
+            errorModal.classList.remove('hidden');
+            errorModal.classList.add('flex');
+        }
+
+        /** Creates and appends a message bubble to the chat history. */
+        function addMessage(role, text) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message-bubble ' + (role === 'user' ? 'user-message' : 'gemini-message');
+            
+            // Convert markdown text to HTML: bold, italic, and code blocks
+            const htmlContent = text
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>') // Bold
+                .replace(/\*(.*?)\*/g, '<em>$1</em>') // Italic
+                // Basic code block formatting: handles triple backticks with optional language specifier
+                .replace(/```(\w+)?\n([\s\S]*?)\n```/g, (match, lang, code) => {
+                    // Sanitize code content to ensure it's safe inside <code>
+                    const sanitizedCode = code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    const langLabel = lang ? `<span class="lang-label">${lang.toUpperCase()}</span>` : '';
+                    return `<pre><code class="block whitespace-pre-wrap break-words">${langLabel}${sanitizedCode}</code></pre>`;
+                });
+
+            messageDiv.innerHTML = htmlContent;
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight; // Scroll to bottom
+        }
+
+        /** Displays the 'model is typing' indicator. */
+        function showTypingIndicator() {
+            const indicator = document.createElement('div');
+            indicator.id = 'typing-indicator';
+            indicator.className = 'message-bubble gemini-message flex items-center';
+            indicator.innerHTML = '<div class="loading-dots flex items-center"><div></div><div></div><div></div></div>';
+            messagesDiv.appendChild(indicator);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        /** Removes the 'model is typing' indicator. */
+        function removeTypingIndicator() {
+            const indicator = document.getElementById('typing-indicator');
+            if (indicator) {
+                indicator.remove();
+            }
+        }
+
+        // --- Core Chat Logic ---
+
+        /** Sends the user message and calls the Gemini API with retry logic. */
+        async function sendMessage() {
+            const userText = userInput.value.trim();
+
+            if (!userText || isSending) {
+                return;
+            }
+
+            // 1. Prepare UI and state
+            isSending = true;
+            sendButton.disabled = true;
+            userInput.value = '';
+            addMessage('user', userText);
+
+            // 2. Add user message to history
+            chatHistory.push({ role: "user", parts: [{ text: userText }] });
+
+            // 3. Show typing indicator
+            showTypingIndicator();
+
+            try {
+                // 4. Construct API payload
+                const payload = {
+                    contents: chatHistory,
+                };
+
+                // Exponential backoff retry logic
+                const maxRetries = 3;
+                let attempt = 0;
+                let response;
+                
+                while (attempt < maxRetries) {
+                    try {
+                        response = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+
+                        if (response.ok) {
+                            break; // Success
+                        }
+                        
+                        if (response.status === 429 || response.status >= 500) {
+                            attempt++;
+                            if (attempt < maxRetries) {
+                                const delay = Math.pow(2, attempt) * 1000 + Math.floor(Math.random() * 1000);
+                                await new Promise(resolve => setTimeout(resolve, delay));
+                            }
+                        } else {
+                            throw new Error(`HTTP error! Status: ${response.status}`);
+                        }
+
+                    } catch (e) {
+                        if (attempt === maxRetries - 1) throw e;
+                        attempt++;
+                        const delay = Math.pow(2, attempt) * 1000 + Math.floor(Math.random() * 1000);
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                    }
+                }
+
+                if (!response || !response.ok) {
+                    throw new Error(`Failed to fetch after ${maxRetries} attempts.`);
+                }
+
+                const result = await response.json();
+
+                // 5. Process the response
+                let modelResponseText = "Sorry, I couldn't get a response. The model may have blocked the output or encountered an internal error. Please try rephrasing your query.";
+                const candidate = result.candidates?.[0];
+
+                if (candidate && candidate.content?.parts?.[0]?.text) {
+                    modelResponseText = candidate.content.parts[0].text;
+                } else if (result.error) {
+                    modelResponseText = `API Error: ${result.error.message}`;
+                }
+
+                // 6. Add model response to history and UI
+                chatHistory.push({ role: "model", parts: [{ text: modelResponseText }] });
+                addMessage('model', modelResponseText);
+
+            } catch (error) {
+                console.error("Fetch error:", error);
+                const errorMessageText = `There was an issue connecting to the AI model: ${error.message}`;
+                // Add an error message to the UI
+                addMessage('model', 'ERROR: ' + errorMessageText);
+                showCustomError(error.message);
+            } finally {
+                // 7. Clean up
+                removeTypingIndicator();
+                isSending = false;
+                sendButton.disabled = false;
+                userInput.focus();
+            }
+        }
+
+        // --- Event Listeners ---
+
+        userInput.addEventListener('input', () => {
+            sendButton.disabled = userInput.value.trim() === '' || isSending;
+        });
+
+        sendButton.addEventListener('click', sendMessage);
+
+        userInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' && !sendButton.disabled) {
+                event.preventDefault(); 
+                sendMessage();
+            }
+        });
+
+        closeModalButton.addEventListener('click', () => {
+            errorModal.classList.remove('flex');
+            errorModal.classList.add('hidden');
+        });
+
+        window.onload = () => {
+            // Initial check to enable the button
+            sendButton.disabled = false;
+            userInput.focus();
+        };
+
+    </script>
+</body>
+</html>
